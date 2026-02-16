@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Food Recipe Website</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f5f5f5;
+        }
+        header {
+            background: #D70F64; /* Foodpanda pink */
+            color: #fff;
+            padding: 15px;
+            text-align: center;
+        }
+        nav {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin: 15px 0;
+        }
+        nav a {
+            text-decoration: none;
+            background: #ff578f;
+            padding: 10px 20px;
+            border-radius: 5px;
+            color: #fff;
+            cursor: pointer;
+            /* Hide navigation links by default */
+            display: none; 
+        }
+        /* Class to show navigation links after login */
+        nav.logged-in a {
+            display: inline-block;
+        }
+        nav a.login-link {
+            /* Always show the login link/button */
+            display: inline-block;
+        }
+
+        .page {
+            display: none;
+            padding: 20px;
+            max-width: 1000px;
+            margin: auto;
+        }
+        .active {
+            display: block;
+        }
+        /* Login Form */
+        .login-box, .contact-box {
+            max-width: 400px;
+            background: #fff;
+            margin: auto;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        input, textarea, button {
+            width: 100%;
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+            box-sizing: border-box; 
+        }
+        button {
+            border: none;
+            background: #D70F64;
+            color: #fff;
+            cursor: pointer;
+            width: auto;
+        }
+        /* Recipe Grid */
+        .recipe-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            padding: 20px 0;
+        }
+        .card {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+            text-align: center;
+            transition: transform 0.2s;
+            cursor: pointer;
+        }
+        .card:hover {
+            transform: translateY(-5px);
+        }
+        .card img {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+            border-radius: 8px;
+            margin-bottom: 10px;
+        }
+        /* Recipe Detail Page Styling */
+        .recipe-detail {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        .recipe-detail img {
+            width: 100%;
+            max-height: 400px;
+            object-fit: cover;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+        .recipe-detail ol {
+            padding-left: 20px;
+        }
+        .recipe-detail li {
+            margin-bottom: 10px;
+            line-height: 1.4;
+        }
+        .back-button {
+            background: #D70F64;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-bottom: 15px;
+            width: auto;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>🐼 Food Recipe Website</h1>
+    </header>
+
+    <!-- Navigation links initially hidden, except for login-link -->
+    <nav id="main-nav">
+        <a onclick="showPage('home')" class="nav-item">Recipes</a>
+        <a onclick="showPage('contact')" class="nav-item">Contact Us</a>
+        <a onclick="showPage('login')" class="login-link">Login</a>
+    </nav>
+
+    <!-- Login Page (Set as initial active page) -->
+    <section id="login" class="page active">
+        <div class="login-box">
+            <h2>Login to View Recipes</h2>
+            <input type="text" id="username" placeholder="Enter Username (admin)" />
+            <input type="password" id="password" placeholder="Enter Password (123)" />
+            <button onclick="loginUser()">Login</button>
+            <p id="loginMsg"></p>
+        </div>
+    </section>
+
+    <!-- Recipe Page -->
+    <section id="home" class="page">
+        <h2>Popular Recipes</h2>
+        <p>Click on any card below to view the step-by-step recipe.</p>
+        <div class="recipe-grid" id="recipeList"></div>
+    </section>
+
+    <!-- Recipe Detail Page -->
+    <section id="recipe-detail-page" class="page">
+        <button class="back-button" onclick="showPage('home')">← Back to Recipes</button>
+        <div class="recipe-detail" id="recipe-detail-content">
+            <!-- Dynamic recipe content loaded here by JavaScript -->
+        </div>
+    </section>
+
+    <!-- Contact Page -->
+    <section id="contact" class="page">
+        <div class="contact-box">
+            <h2>Contact Us for Queries</h2>
+            <input type="text" placeholder="Your Name" />
+            <input type="email" placeholder="Your Email" />
+            <textarea rows="4" placeholder="Your Message"></textarea>
+            <button onclick="alert('Message Sent!');">Send Message</button>
+        </div>
+    </section>
+
+    <script>
+        // Function to switch visible pages
+        function showPage(page) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById(page).classList.add('active');
+        }
+
+        // Function to handle the login logic
+        function loginUser() {
+            const user = document.getElementById("username").value;
+            const pass = document.getElementById("password").value;
+            const msg = document.getElementById("loginMsg");
+            const nav = document.getElementById("main-nav");
+
+            if (user === "admin" && pass === "123") {
+                msg.style.color = "green";
+                msg.innerText = "Login Successful! Redirecting to recipes...";
+                
+                // Show the hidden navigation links
+                nav.classList.add('logged-in'); 
+
+                setTimeout(() => showPage('home'), 1500); // Automatically switch after 1.5 seconds
+            } else {
+                msg.style.color = "red";
+                msg.innerText = "Invalid username or password";
+            }
+        }
+
+        // 20 Sample Recipes with relative image paths AND detailed steps (data remains the same as previous response)
+        const sampleRecipes = [
+            {
+                name: "Chicken Biryani", desc: "Spicy basmati rice dish with marinated chicken.", img: "b.jpg", 
+                steps: ["Marinate chicken in yogurt and spices for 1 hour.", "Cook the marinated chicken in a pot.", "Layer partially cooked rice and chicken mixture in a pot.", "Add saffron milk and mint leaves.", "Cook on low heat (dum) for 20 minutes."]
+            },
+            {
+                name: "Classic Pepperoni Pizza", desc: "Cheesy flatbread topped with tomato sauce and pepperoni.", img: "images/pizza.jpg", 
+                steps: ["Preheat oven to 425°F (220°C).", "Roll out pizza dough onto a baking sheet.", "Spread tomato sauce evenly over the dough.", "Sprinkle generously with mozzarella cheese.", "Add pepperoni slices on top.", "Bake for 12-15 minutes until crust is golden."]
+            },
+            {
+                name: "Creamy Alfredo Pasta", desc: "Fettuccine pasta in rich, creamy white sauce.", img: "images/pasta.jpg", 
+                steps: ["Boil fettuccine pasta according to package directions.", "In a pan, melt butter and sauté garlic.", "Add heavy cream and bring to a simmer.", "Stir in grated parmesan cheese until the sauce thickens.", "Toss the cooked pasta in the Alfredo sauce and serve immediately."]
+            },
+            {
+                name: "Beef Burger", desc: "Juicy beef patty in a bun with lettuce and cheese.", img: "images/burger.jpg", 
+                steps: ["Form ground beef into patties and season with salt and pepper.", "Grill or pan-fry the patties to your desired doneness.", "Toast the burger buns lightly.", "Assemble the burger with lettuce, tomato, the patty, and a slice of cheddar cheese.", "Serve with fries."]
+            },
+            {
+                name: "Sushi Platter", desc: "Assorted fresh fish and rice rolls with soy sauce.", img: "images/sushi.jpg", 
+                steps: ["Prepare sticky sushi rice seasoned with vinegar, sugar, and salt.", "Slice fresh fish (tuna, salmon) thinly.", "Roll ingredients (fish, cucumber, avocado) in nori sheets with rice.", "Slice the rolls into bite-sized pieces.", "Serve with soy sauce, wasabi, and ginger."]
+            },
+            {
+                name: "Tacos Al Pastor", desc: "Spicy marinated pork served on small corn tortillas.", img: "images/tacos.jpg", 
+                steps: ["Marinate thin slices of pork in a chili and achiote paste overnight.", "Grill the pork until slightly charred and cooked through.", "Chop the meat finely.", "Warm corn tortillas.", "Assemble tacos with meat, chopped pineapple, onion, and cilantro."]
+            },
+            {
+                name: "Thai Green Curry", desc: "Spicy coconut milk-based curry with chicken and vegetables.", img: "images/thaicurry.jpg", 
+                steps: ["Sauté green curry paste in a pot with a little coconut cream.", "Add chicken pieces and cook until sealed.", "Pour in the rest of the coconut milk and bring to a simmer.", "Add bamboo shoots, bell peppers, and Kaffir lime leaves.", "Cook until vegetables are tender and serve with rice."]
+            },
+            {
+                name: "Chicken Wings", desc: "Crispy fried chicken wings tossed in hot sauce.", img: "images/wings.jpg", 
+                steps: ["Pat chicken wings dry with paper towels.", "Toss with a little baking powder, salt, and pepper.", "Bake at a high temperature (400°F) for 40-50 minutes until crispy.", "Melt butter and mix with hot sauce (like Frank's RedHot).", "Toss the crispy wings in the sauce and serve."]
+            },
+            {
+                name: "Mutton Karahi", desc: "Traditional Pakistani stir-fried mutton in a wok.", img: "images/muttonkarahi.jpg", 
+                steps: ["Cook mutton until tender (pressure cooker recommended).", "In a karahi (wok), heat oil and add the boiled mutton and ginger-garlic paste.", "Add chopped tomatoes and cook down until a masala forms.", "Stir in spices, green chilies, and a little yogurt.", "Garnish with fresh ginger slices and cilantro."]
+            },
+            {
+                name: "Chocolate Lava Cake", desc: "Warm chocolate cake with a gooey molten center.", img: "images/lavacake.jpg", 
+                steps: ["Preheat oven to 400°F (200°C) and butter ramekins.", "Melt dark chocolate and butter together.", "Whisk eggs, sugar, and flour, then fold in the chocolate mixture.", "Pour batter into ramekins.", "Bake for only 10-12 minutes until edges are set but center is soft."]
+            },
+            {
+                name: "Vegetable Spring Rolls", desc: "Crispy fried rolls filled with fresh cabbage and carrots.", img: "images/springrolls.jpg", 
+                steps: ["Shred cabbage, carrots, and other desired vegetables.", "Sauté vegetables quickly in a pan with soy sauce and spices.", "Wrap the cooled vegetable mixture tightly in spring roll wrappers.", "Seal edges with a little water or egg wash.", "Deep fry until golden brown and crispy."]
+            },
+            {
+                name: "Chicken Shawarma", desc: "Spit-roasted chicken wrapped in pita bread with sauce.", img: "images/shawarma.jpg", 
+                steps: ["Marinate chicken slices in shawarma spices (cumin, coriander, turmeric, garlic, yogurt).", "Grill or pan-fry the chicken until cooked through.", "Slice thinly.", "Warm pita bread.", "Stuff pita with chicken, pickles, fries (optional), and garlic sauce."]
+            },
+            {
+                name: "Paneer Tikka Masala", desc: "Cottage cheese cubes in a creamy, spiced tomato gravy.", img: "images/paneer.jpg", 
+                steps: ["Marinate paneer cubes in tandoori masala and yogurt; grill or bake them.", "Prepare a creamy tomato and onion gravy base in a pan.", "Add the grilled paneer cubes to the gravy.", "Simmer for 10-15 minutes.", "Garnish with cream and cilantro."]
+            },
+            {
+                name: "Caesar Salad", desc: "Crisp romaine lettuce and croutons with a creamy dressing.", img: "images/salad.jpg", 
+                steps: ["Wash and chop romaine lettuce.", "Prepare Caesar dressing (anchovies, egg yolk, lemon, garlic, olive oil).", "Toss lettuce with dressing, croutons, and parmesan cheese.", "Serve immediately as a side dish or add grilled chicken for a main course."]
+            },
+            {
+                name: "Donuts", desc: "Soft, ring-shaped pastries covered in sweet icing.", img: "images/donuts.jpg", 
+                steps: ["Prepare a yeast-based dough and let it rise.", "Roll out the dough and cut into donut shapes.", "Let the cut donuts rise a second time.", "Deep fry donuts in hot oil until golden brown on both sides.", "Prepare a simple glaze and dip the cooled donuts."]
+            },
+            {
+                name: "Fish and Chips", desc: "Battered fried fish with thick-cut fried potatoes.", img: "images/fishandchips.jpg", 
+                steps: ["Peel and cut potatoes into thick chips; fry them once at a lower temperature.", "Prepare a beer batter for the fish.", "Dip cod or haddock fillets into the batter.", "Fry the fish in hot oil until crispy and cooked through.", "Fry the chips a second time to crisp up. Serve with tartar sauce."]
+            },
+            {
+                name: "Lasagna", desc: "Layered Italian casserole with pasta, meat sauce, and cheese.", img: "images/lasagna.jpg", 
+                steps: ["Prepare a rich bolognese meat sauce.", "Make a simple béchamel (white) sauce.", "In a baking dish, layer meat sauce, lasagna sheets, white sauce, and mozzarella cheese.", "Repeat layers until the dish is full.", "Bake in the oven at 375°F (190°C) for about 30 minutes until bubbly."]
+            },
+            {
+                name: "Mango Lassi", desc: "Creamy yogurt-based drink blended with fresh mango.", img: "images/lassi.jpg", 
+                steps: ["Peel and chop fresh ripe mangoes.", "Add mangoes, yogurt, a little milk, sugar (if needed), and ice to a blender.", "Blend until the mixture is smooth and creamy.", "Pour into tall glasses.", "Garnish with a pinch of cardamom powder or chopped pistachios."]
+            },
+            {
+                name: "Pakoras", desc: "Spiced vegetable fritters, a popular street food snack.", img: "images/pakoras.jpg", 
+                steps: ["Slice onions, potatoes, and spinach.", "Mix gram flour (besan) with spices (turmeric, chili powder, cumin, salt) and water to form a thick batter.", "Mix the vegetables into the batter.", "Deep fry spoonfuls of the mixture in hot oil until crispy and golden.", "Serve hot with chutney."]
+            },
+            {
+                name: "Chicken Handi", desc: "Boneless chicken cooked in a rich, traditional clay pot (handi).", img: "images/chickenhandi.jpg", 
+                steps: ["Sauté onions and garlic paste in a pot with oil.", "Add boneless chicken pieces and cook until white.", "Stir in tomato puree, spices, and a dollop of fresh cream.", "Cover and simmer on low heat until chicken is tender and the gravy is thick.", "Garnish with ginger and green chilies."]
+            },
+        ];
+
+        // Function to dynamically load recipes into the grid on the 'home' page
+        function loadRecipes() {
+            const list = document.getElementById("recipeList");
+            list.innerHTML = ""; // Clear existing content
+            sampleRecipes.forEach((r, index) => {
+                const cardHtml = `
+                    <div class='card' onclick="viewRecipe(${index})">
+                        <img src="${r.img}" alt="${r.name}">
+                        <h3>${r.name}</h3>
+                        <p>${r.desc}</p>
+                    </div>
+                `;
+                list.innerHTML += cardHtml;
+            });
+        }
+
+        // Function to load a specific recipe's details and show the 'recipe-detail-page'
+        function viewRecipe(recipeIndex) {
+            const recipe = sampleRecipes[recipeIndex];
+            const detailContent = document.getElementById("recipe-detail-content");
+
+            // Build the steps list HTML
+            let stepsHtml = '<ol>';
+            recipe.steps.forEach(step => {
+                stepsHtml += `<li>${step}</li>`;
+            });
+            stepsHtml += '</ol>';
+
+            // Assemble the full detail card HTML
+            detailContent.innerHTML = `
+                <h2>${recipe.name}</h2>
+                <img src="${recipe.img}" alt="${recipe.name}">
+                <p><strong>Description:</strong> ${recipe.desc}</p>
+                <h3>Instructions:</h3>
+                ${stepsHtml}
+            `;
+
+            // Switch to the detail page
+            showPage('recipe-detail-page');
+            window.scrollTo(0, 0); // Scroll to top of the new page
+        }
+
+        // Call the load function when the script runs
+        loadRecipes();
+    </script>
+</body>
+</html>
